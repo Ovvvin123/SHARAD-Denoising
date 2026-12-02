@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>自动连通结果 · 雷达图总览</title>
+  <link rel="stylesheet" href="/gallery.css">
+  <script defer src="/gallery.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-icon" aria-hidden="true">≋</span><div><p class="eyebrow">RADAR / BATCH REVIEW</p><h1>自动连通结果总览</h1></div></div>
+    <div class="top-actions"><span class="local-pill"><i></i> 本机数据</span><a class="button outline" href="/">打开标注工具 ↗</a></div>
+  </header>
+  <main class="gallery-shell">
+    <section class="summary panel" aria-label="批量处理进度">
+      <div class="summary-heading"><div><p class="eyebrow">AUTOMATIC PROCESSING</p><h2 id="batchTitle">正在读取批量结果…</h2><p class="description">将同一轨迹的候选区连成连续选区，先浏览结果，再修改需要调整的图。</p></div><button id="refresh" class="button outline">刷新结果</button></div>
+      <div class="progress-line"><div class="progress" role="progressbar" aria-label="批量处理进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progressFill"></div></div><span id="progressText">— / —</span></div>
+      <div class="stats"><div><b id="automaticCount">—</b><span>已生成连通选区</span></div><div><b id="emptyCount">—</b><span>未检出候选</span></div><div><b id="failedCount">—</b><span>处理失败</span></div><div class="summary-meta"><span id="batchId">批次 —</span><span id="updatedAt">等待结果</span></div></div>
+      <p class="batch-note">黄色为上边界，青色为连通后的下边界。自动结果尚未逐图人工复核；预览用于检查，原始数值不变。</p>
+    </section>
+
+    <section class="filterbar" aria-label="筛选图像">
+      <div class="search-field"><label for="search">轨迹编号</label><input id="search" type="search" placeholder="搜索，如 016020" autocomplete="off"></div>
+      <div><label for="statusFilter">处理结果</label><select id="statusFilter"><option value="all">全部结果</option><option value="automatic">有连通选区</option><option value="no_candidate">未检出候选</option><option value="failed">处理失败</option><option value="reviewed">已人工修改</option></select></div>
+      <div><label for="splitFilter">数据划分</label><select id="splitFilter"><option value="all">全部划分</option><option value="train">Train</option><option value="val">Validation</option><option value="test">Test</option><option value="unknown">Unknown</option></select></div>
+      <div><label for="gapFilter">连接间隙</label><select id="gapFilter" aria-describedby="gapHelp"><option value="all">全部间隙</option><option value="bridged">存在补接</option><option value="long">较长间隙（优先检查）</option></select></div>
+      <div class="result-count"><b id="resultCount">0</b><span>张结果</span></div>
+    </section>
+
+    <p id="gapHelp" class="gap-help">较长间隙：最长间隙超过 400 列，或超过选区宽度的 25%。</p>
+    <div class="list-heading"><p id="rangeLabel">等待图像</p><p class="hint">点击图像放大 · 在放大窗口用 ← → 连续浏览</p></div>
+    <div id="message" class="message" role="status" aria-live="polite">正在连接本地批量结果…</div>
+    <section id="galleryGrid" class="gallery-grid" aria-label="雷达结果图列表"></section>
+    <nav class="pagination" aria-label="图像分页"><button id="prevPage" class="button outline" disabled>← 上一页</button><span id="pageLabel">第 1 / 1 页</span><label class="page-jump" for="pageInput">跳转 <input id="pageInput" type="number" min="1" value="1" aria-label="跳转页码"> 页</label><button id="nextPage" class="button outline" disabled>下一页 →</button></nav>
+    <footer><span>每页 24 张 · mask 与裁剪数据按轨迹保存</span><span id="outputPath"></span></footer>
+  </main>
+
+  <dialog id="detailDialog" aria-labelledby="detailTitle">
+    <div class="detail-header"><div><p id="detailIndex" class="eyebrow">结果预览</p><h2 id="detailTitle">—</h2></div><div class="detail-actions"><a id="detailEdit" class="button primary" href="/">修改这张图的边界 ↗</a><button id="closeDetail" class="close-button" aria-label="关闭放大预览">×</button></div></div>
+    <div id="detailInfo" class="detail-info"></div>
+    <div class="detail-image-wrap"><img id="detailImage" alt="雷达图自动连通区域预览"><p id="detailError" hidden></p></div>
+    <div class="detail-footer"><button id="prevImage" class="button outline">← 上一张</button><span id="detailPosition">—</span><button id="nextImage" class="button outline">下一张 →</button></div>
+    <p class="detail-note">缩略图展示批量生成时的结果；人工修改后的边界请在标注工具中查看。</p>
+  </dialog>
+</body>
+</html>

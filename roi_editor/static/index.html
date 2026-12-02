@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>雷达反射层 · ROI 标注工作台</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand"><span class="brand-icon" aria-hidden="true">≋</span><div><div class="eyebrow">RADAR / REGION EDITOR</div><h1>反射层标注工作台</h1></div></div>
+    <div class="header-right"><a class="gallery-link" href="/gallery">浏览全部自动结果 ↗</a><span class="local-pill"><i></i> 本机数据</span><span id="headerState" class="muted">正在连接…</span></div>
+  </header>
+  <div class="workflow"><span><b>01</b> 自动识别并连通</span><span><b>02</b> 按需调整边界</span><span><b>03</b> 保存修改版本</span><small>坐标始终对应原始雷达数据</small></div>
+  <main class="workspace">
+    <aside class="sidebar panel">
+      <div class="panel-title"><h2>轨迹与区域</h2><span id="trackCount" class="count">—</span></div>
+      <label for="trackSearch">查找轨迹</label><input id="trackSearch" type="search" placeholder="输入轨迹编号，如 016020" autocomplete="off">
+      <label for="trackSelect">当前轨迹</label><select id="trackSelect" aria-label="当前轨迹"></select>
+      <div class="track-actions"><button id="prevTrack" class="button small secondary" title="上一条轨迹">← 上一条</button><button id="nextTrack" class="button small secondary" title="下一条轨迹">下一条 →</button></div>
+      <dl class="track-facts"><div><dt>原始尺寸</dt><dd id="shapeLabel">—</dd></div><div><dt>数据划分</dt><dd id="splitLabel">—</dd></div><div><dt>当前边界来源</dt><dd id="sourceLabel">—</dd></div></dl>
+      <button id="autoDetect" class="button secondary full">重新生成连通候选</button>
+      <div class="divider"></div>
+      <div class="panel-title"><h2>反射层候选区域</h2><span id="regionCount" class="count">0</span></div>
+      <div id="regionList" class="region-list"></div>
+      <button id="addRegion" class="button secondary full">＋ 手动添加区域</button>
+      <div class="guidance"><span class="guidance-icon">i</span><p>自动结果只用于定位反射层候选。请检查弱反射层和侧边，尤其是下边界。</p></div>
+      <div class="sidebar-bottom"><span class="eyebrow">CURRENT SESSION</span><p id="editState">等待数据</p><button id="undo" class="text-button" disabled>↶ 撤销上一步 <kbd>Ctrl Z</kbd></button></div>
+    </aside>
+
+    <section class="center-panel">
+      <div class="viewer-panel panel">
+        <div class="viewer-heading"><div><h2 id="viewerTitle">雷达剖面</h2><p id="viewerSubtitle">自动定位后，可直接拖动边界点进行修正</p></div><span id="zoomLabel" class="zoom-label">—</span></div>
+        <div class="viewer-toolbar"><div class="segmented" aria-label="编辑边界"><button id="modeTop" class="active" aria-pressed="true"><i class="dot top"></i> 上边界 <kbd>T</kbd></button><button id="modeBottom" aria-pressed="false"><i class="dot bottom"></i> 下边界 <kbd>B</kbd></button></div><div class="view-buttons"><button id="fitSelection" title="放大当前选区">聚焦选区</button><button id="fitReflection" title="查看整条轨迹的反射层范围">反射层视图</button><button id="fitFull" title="查看完整雷达数据">全图</button></div></div>
+        <div id="canvasWrap" class="canvas-wrap"><canvas id="radarCanvas" aria-label="可编辑的雷达反射层区域" tabindex="0"></canvas><div id="emptyOverlay" class="empty-overlay"><div class="spinner"></div><p>正在读取轨迹…</p><small>首次检测可能需要一些时间</small></div><div class="canvas-axis-x">沿轨列 x →</div><div class="canvas-axis-y">距离向行 y →</div></div>
+        <div class="viewer-footer"><div class="legend"><span><i class="dot top"></i> 上边界</span><span><i class="dot bottom"></i> 下边界</span><span><i class="roi-swatch"></i> ROI</span></div><span id="coordinateLabel">鼠标移入查看原始坐标</span></div>
+      </div>
+      <div class="interaction-guide"><div><b>拖动圆点</b> 修改边界 · <b>双击</b> 当前边界附近添加点 · <b>右键圆点</b> 删除点</div><div><b>滚轮</b> 缩放并查看更多点 · <b>拖动空白 / Shift 拖动</b> 平移 · <b>Ctrl Z</b> 撤销</div></div>
+      <div id="status" class="status" role="status" aria-live="polite">正在初始化本地工作台…</div>
+      <details id="reviewDetails" class="review-details"><summary>候选检测说明</summary><p>自动识别基于反射层纹理与连续性，不代表已经确认冰区或冰底。预览使用对数对比度，导出的数据保持原始数值。</p><ul id="reviewReasons"></ul></details>
+    </section>
+
+    <aside class="inspector panel">
+      <div class="panel-title"><h2 id="regionTitle">编辑当前区域</h2><button id="deleteRegion" class="text-button danger" disabled>删除</button></div>
+      <div class="field-row"><div><label for="xLeft">左边界 x₀</label><input id="xLeft" type="number" min="0" step="1"></div><div><label for="xRight">右边界 x₁</label><input id="xRight" type="number" min="2" step="1"></div></div>
+      <p class="field-help">保留列范围 [x₀, x₁)，不含右边界。</p>
+      <div class="point-editor"><label id="pointLabel">选中一个圆点，精确调整坐标</label><div class="field-row"><div><label for="pointX" class="small-label">列 x</label><input id="pointX" type="number" step="1" disabled></div><div><label for="pointY" class="small-label">行 y</label><input id="pointY" type="number" step="1" disabled></div></div></div>
+      <div class="divider"></div>
+      <div class="panel-title"><h2>当前 mask 预览</h2><span id="maskSize" class="muted tiny">—</span></div>
+      <canvas id="maskCanvas" class="mask-canvas" aria-label="当前区域的裁剪和掩膜预览"></canvas>
+      <p class="field-help">亮色为 ROI，暗色为保留的上下文。实际导出还会排除无效数据。</p>
+      <div class="divider"></div>
+      <h2>训练数据导出</h2>
+      <div class="field-row export-fields"><div><label for="contextPadding">上下文留边 / 像素</label><input id="contextPadding" type="number" min="0" max="512" step="1" value="32"></div><div><label for="backgroundWeight">ROI 外权重</label><input id="backgroundWeight" type="number" min="0" max="1" step="0.05" value="0.1"></div></div>
+      <label for="notes">标注备注 <span class="optional">可选</span></label><textarea id="notes" rows="2" placeholder="例如：保留深部弱反射；排除右侧杂波"></textarea>
+      <label class="confirm-label"><input id="reviewed" type="checkbox"><span>我已检查全部区域的左右范围、上边界和下边界。</span></label>
+      <button id="save" class="button primary full" disabled>确认并保存 mask 与裁剪数据</button>
+      <p class="export-note">每次保存创建新版本；包含原始裁剪、ROI / 有效 mask、loss weight 和坐标。训练时需按新格式接入加载器。</p>
+      <div id="saveResult" class="save-result" hidden><b>已保存新版本</b><code id="savedPath"></code><button id="copyPath" class="text-button">复制保存路径</button><div id="savedFiles"></div></div>
+    </aside>
+  </main>
+</body>
+</html>

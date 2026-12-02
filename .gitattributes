@@ -1,0 +1,9 @@
+# Store every file byte-for-byte: no end-of-line conversion on add or checkout.
+#
+# Run contracts (for example runs/roi_v1_baseline/contract.json) record the
+# sha256 of the source files that produced a checkpoint, and evaluation,
+# inference and resume refuse to run when a hash differs. Those files mix LF
+# and CRLF line endings, so any automatic conversion (core.autocrlf) would make
+# existing checkpoints unverifiable. Do not remove this rule and do not
+# normalize line endings in existing files.
+* -text
