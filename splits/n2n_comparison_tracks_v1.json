@@ -1,0 +1,81 @@
+{
+ "schema": "radar_n2n_comparison_tracks_v1",
+ "created_at": "2026-11-17T01:17:05.356198+00:00",
+ "split": "val",
+ "manifest_sha256": "d70767174621f14f35f3c2560104f4fb173f823b0b81aa6e604aa8018a80e4a7",
+ "chosen_before_any_n2n_output_on_these_tracks": true,
+ "rule": {
+  "kept": "the three tracks of outputs/roi_v1_analysis/comparison_selection.json that survive in this manifest",
+  "added": "validation tracks with one region, their own speckle and an ROI crop 1500-4500 columns wide, ranked by sha256(seed|track); the first three",
+  "seed": 20261116,
+  "candidates": 159
+ },
+ "tracks": [
+  {
+   "track_id": "S_00598101",
+   "origin": "kept",
+   "records": [
+    "S_00598101/icebody-1"
+   ],
+   "crop_shape": [
+    668,
+    344
+   ]
+  },
+  {
+   "track_id": "S_00523601",
+   "origin": "kept",
+   "records": [
+    "S_00523601/icebody-1"
+   ],
+   "crop_shape": [
+    614,
+    1044
+   ]
+  },
+  {
+   "track_id": "S_04424201",
+   "origin": "kept",
+   "records": [
+    "S_04424201/icebody-1"
+   ],
+   "crop_shape": [
+    760,
+    1991
+   ]
+  },
+  {
+   "track_id": "S_02655301",
+   "origin": "added",
+   "records": [
+    "S_02655301/icebody-1"
+   ],
+   "crop_shape": [
+    749,
+    2032
+   ]
+  },
+  {
+   "track_id": "S_01401001",
+   "origin": "added",
+   "records": [
+    "S_01401001/icebody-1"
+   ],
+   "crop_shape": [
+    622,
+    1763
+   ]
+  },
+  {
+   "track_id": "S_04903201",
+   "origin": "added",
+   "records": [
+    "S_04903201/icebody-1"
+   ],
+   "crop_shape": [
+    609,
+    1624
+   ]
+  }
+ ]
+}
