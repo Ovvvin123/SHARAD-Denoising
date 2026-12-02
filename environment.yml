@@ -1,0 +1,17 @@
+name: sharad-denoise
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pytorch=2.5.1
+  - pytorch-cuda=12.4
+  - numpy=1.26
+  - scipy
+  - matplotlib
+  - pillow
+  - tqdm
+  # only for the map scripts (polar_picture_draw.py, radar_tracks_mapping.py)
+  - pandas
+  - rasterio
